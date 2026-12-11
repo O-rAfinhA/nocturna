@@ -1,4 +1,4 @@
-import { publicStories } from './_lib/store.mjs';
+import { publicStories, storyBySlug } from './_lib/store.mjs';
 import { localitySlugFor, placeUrl, sitemap, storyPage, storyUrl } from './_lib/seo.mjs';
 import { PUBLIC_CACHE } from './_lib/http.mjs';
 
@@ -34,7 +34,7 @@ export async function GET(request) {
   }
   try {
     const stories = await publicStories();
-    const story = stories.find(item => item.slug === slug);
+    const story = await storyBySlug(slug);
     if (!story) return new Response('História indisponível', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
     return new Response(storyPage(story, lang, localitySlugFor(story, stories)), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': PUBLIC_CACHE } });
   } catch (error) {

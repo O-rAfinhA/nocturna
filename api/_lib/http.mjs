@@ -6,8 +6,8 @@ export const json = (value, status = 200, headers = {}) => new Response(JSON.str
 });
 
 // Cache na CDN da Vercel para leituras públicas; o navegador sempre revalida.
-export const PUBLIC_CACHE = 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400';
-export const SHORT_PUBLIC_CACHE = 'public, max-age=0, s-maxage=60, stale-while-revalidate=600';
+export const PUBLIC_CACHE = 'public, max-age=0, s-maxage=600, stale-while-revalidate=604800';
+export const SHORT_PUBLIC_CACHE = 'public, max-age=0, s-maxage=120, stale-while-revalidate=86400';
 
 // 3 idiomas × (título + resumo + texto até 60.000 caracteres), com folga para acentos (até 4 bytes) e fontes.
 export const STORY_BYTES = 1_000_000;
