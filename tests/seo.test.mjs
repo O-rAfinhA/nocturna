@@ -38,8 +38,8 @@ for (const lang of ['pt', 'en', 'es']) {
 
 test('sitemap contains only supplied published stories and their translations', () => {
   const xml = sitemap([story]);
-  assert.equal((xml.match(/<url>/g) || []).length, 21);
-  for (const page of ['archive', 'about', 'contact']) for (const lang of ['pt', 'en', 'es']) assert.ok(xml.includes(`https://portalnocturna.com.br${sitePages[page][lang]}`));
+  assert.equal((xml.match(/<url>/g) || []).length, 30);
+  for (const page of ['archive', 'method', 'about', 'faq', 'contact', 'comments']) for (const lang of ['pt', 'en', 'es']) assert.ok(xml.includes(`https://portalnocturna.com.br${sitePages[page][lang]}`));
   assert.ok(xml.includes('/pt/privacidade.html'));
   assert.ok(xml.includes('/en/privacidade.html'));
   assert.ok(xml.includes('/es/privacidade.html'));
@@ -135,7 +135,7 @@ test('recent stories on the home page keep the given order and limit, with escap
   assert.equal((html.match(/<article /g) || []).length, 12);
   assert.ok(html.indexOf('/en/stories/historia-0/') < html.indexOf('/en/stories/historia-1/'));
   assert.ok(html.includes('Título en &lt;teste&gt;'));
-  assert.ok(html.includes('Documented · Cidade, Brasil'));
+  assert.ok(html.includes('Documented · Cidade, Brazil'));
 });
 
 test('archive is paginated with self-canonical pages, prev/next links and 404 beyond the last page', () => {
@@ -164,4 +164,37 @@ test('archive is paginated with self-canonical pages, prev/next links and 404 be
   const xml = sitemap(many);
   assert.ok(xml.includes('https://portalnocturna.com.br/en/stories/?p=3'));
   assert.ok(!xml.includes('?p=4'));
+});
+
+test('story pages show the content warning, dates, editor, method link, related dossiers and comment policy', () => {
+  const at = (slug, latitude) => ({ ...story, slug, place: { ...story.place, city: `Cidade ${slug}`, latitude, longitude: 0 } });
+  const main = { ...at('principal', 0), translations: { ...story.translations, pt: { ...story.translations.pt, warning: 'Descreve um homicídio <real>.' } } };
+  const catalog = [main, at('perto', 1), at('medio', 2), at('longe', 3), at('muito-longe', 40)];
+  const html = storyPage(main, 'pt', undefined, catalog);
+  assert.match(html, /<p class="content-warning" role="note"><strong>Aviso de conteúdo:<\/strong> Descreve um homicídio &lt;real&gt;\.<\/p><h1>/);
+  assert.match(html, /Publicado em 1 de janeiro de 2026 · Atualizado em 1 de fevereiro de 2026 · Responsável editorial: Rafael Correia · <a href="\/pt\/como-os-dossies-sao-feitos.html">/);
+  const related = html.slice(html.indexOf('story-related'));
+  assert.ok(related.indexOf('/pt/historias/perto/') < related.indexOf('/pt/historias/medio/'));
+  assert.ok(related.includes('/pt/historias/longe/'));
+  assert.ok(!related.includes('/pt/historias/muito-longe/'));
+  assert.ok(!related.includes('/pt/historias/principal/'));
+  assert.ok(html.includes('<a href="/pt/politica-de-comentarios.html">política de comentários</a>'));
+  assert.ok(!storyPage(main, 'en', undefined, catalog).includes('content-warning'), 'warnings are per language');
+  assert.match(storyPage(story, 'en'), /Published January 1, 2026 · Updated February 1, 2026 · Editor: Rafael Correia/);
+  assert.ok(!storyPage(story, 'pt').includes('story-related'));
+});
+
+test('place names are shown in the reader language', async () => {
+  const { placeLabel, placeName } = await import('../dist/place-names.js');
+  const place = { city: 'Filadélfia', region: 'Pensilvânia', country: 'Estados Unidos', latitude: 39.95, longitude: -75.16 };
+  assert.equal(placeLabel(place, 'pt'), 'Filadélfia, Pensilvânia, Estados Unidos');
+  assert.equal(placeLabel(place, 'en'), 'Philadelphia, Pennsylvania, United States');
+  assert.equal(placeLabel(place, 'es'), 'Filadelfia, Pensilvania, Estados Unidos');
+  assert.equal(placeLabel({ city: 'Havana', region: 'Havana', country: 'Cuba' }, 'en'), 'Havana, Cuba');
+  assert.equal(placeName('Lugar sem tradução', 'en'), 'Lugar sem tradução');
+  const german = { ...story, slug: 'alemanha', place: { city: 'Rotenburg an der Fulda', region: 'Hessen', country: 'Alemanha', latitude: 51, longitude: 9.7 } };
+  assert.ok(storyPage(german, 'en').includes('Rotenburg an der Fulda, Hesse, Germany'));
+  assert.ok(archivePage([german], 'es').includes('<h2>Alemania <span>(1)</span>'));
+  assert.ok(archivePage([german], 'en').includes('Germany'));
+  assert.ok(!archivePage([german], 'en').includes('Alemanha'));
 });

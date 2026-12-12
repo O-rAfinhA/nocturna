@@ -66,6 +66,7 @@ export function validStreetViewUrl(value) {
 }
 
 export const TEXT_LIMITS = { title: 500, summary: 5_000, body: 60_000 };
+export const WARNING_LIMIT = 400;
 const LANGUAGE_NAMES = { pt: 'Português', en: 'English', es: 'Español' };
 const FIELD_NAMES = { title: 'Título', summary: 'Resumo', body: 'Texto' };
 
@@ -101,6 +102,14 @@ export function storyProblem(story) {
     if (typeof value !== 'string' || !value.trim()) return `Preencha o campo ${FIELD_NAMES[key]} da aba ${LANGUAGE_NAMES[lang]}.`;
     if (/[—–]/.test(value)) return `O campo ${FIELD_NAMES[key]} da aba ${LANGUAGE_NAMES[lang]} tem travessão (— ou –). Use vírgulas, parênteses, dois-pontos ou hífen (veja GUIA-EDITORIAL.md).`;
     if (value.length > TEXT_LIMITS[key]) return `O campo ${FIELD_NAMES[key]} da aba ${LANGUAGE_NAMES[lang]} tem ${value.length.toLocaleString('pt-BR')} caracteres; o limite é ${TEXT_LIMITS[key].toLocaleString('pt-BR')}.`;
+  }
+  // Aviso de conteúdo (opcional): uma frase curta, sem travessões nem quebras de linha.
+  for (const lang of ['pt', 'en', 'es']) {
+    const warning = story.translations?.[lang]?.warning;
+    if (warning === undefined || warning === '') continue;
+    if (typeof warning !== 'string') return `Aviso de conteúdo inválido na aba ${LANGUAGE_NAMES[lang]}.`;
+    if (/[—–]/.test(warning)) return `O aviso de conteúdo da aba ${LANGUAGE_NAMES[lang]} tem travessão (— ou –). Use vírgulas ou dois-pontos.`;
+    if (/[\n<>]/.test(warning) || warning.length > WARNING_LIMIT) return `O aviso de conteúdo da aba ${LANGUAGE_NAMES[lang]} deve ser uma frase de até ${WARNING_LIMIT} caracteres, sem quebras de linha.`;
   }
   return null;
 }
