@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { plainText, renderMarkdown } from '../../dist/markdown.js';
 import { mapLabels, mapLink } from '../../dist/maplink.js';
-import { footerLinks, sitePages, storyCard } from '../../dist/site-links.js';
+import { placeLabel, placeName } from '../../dist/place-names.js';
+import { commentPolicyNote, contentWarning, EDITOR, footerLinks, relatedSection, sitePages, storyCard, storyColophon } from '../../dist/site-links.js';
 
 export const SITE_URL = 'https://portalnocturna.com.br';
 
@@ -71,7 +72,7 @@ export function languageLinks(slug) {
   return ['pt', 'en', 'es'].map(lang => `<link rel="alternate" hreflang="${locale[lang]}" href="${storyUrl(lang, slug)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${storyUrl('pt', slug)}">`;
 }
 
-export function storyPage(story, lang, localitySlug = localitySlugFor(story)) {
+export function storyPage(story, lang, localitySlug = localitySlugFor(story), stories = []) {
   const source = story.translations[lang];
   const copy = { ...source, title: plainText(source.title), summary: plainText(source.summary) };
   const words = labels[lang];
@@ -90,7 +91,7 @@ export function storyPage(story, lang, localitySlug = localitySlugFor(story)) {
     description: copy.summary, inLanguage: locale[lang],
     datePublished: story.publishedAt, dateModified: story.updatedAt,
     mainEntityOfPage: canonical,
-    author: { '@type': 'Organization', name: 'Nocturna', url: SITE_URL },
+    author: { '@type': 'Person', name: EDITOR, url: `${SITE_URL}${sitePages.about[lang]}` },
     publisher: { '@type': 'Organization', name: 'Nocturna', url: SITE_URL },
   }).replace(/</g, '\\u003c');
   return `<!doctype html>
@@ -110,10 +111,10 @@ export function storyPage(story, lang, localitySlug = localitySlugFor(story)) {
 <header class="masthead"><a class="brand" href="/${lang}/"><span class="brand-mark" aria-hidden="true">✦</span><span>NOCTURNA</span></a>${nav}</header>
 <main class="legal"><a class="back" href="/${lang}/">← ${words.back}</a>
 <p class="eyebrow">${words.classification}: ${words[story.classification]}</p>
-<h1>${escapeHtml(copy.title)}</h1><p>${escapeHtml(copy.summary)}</p>
-<p><a href="${placeUrl(lang, localitySlug)}">${escapeHtml(story.place.city)}, ${escapeHtml(story.place.region)}, ${escapeHtml(story.place.country)} · ${words.place}</a></p>
-${paragraphs}${location}${sources}${explore}
-<section id="comments" class="comments" data-story="${escapeHtml(story.slug)}" data-lang="${lang}"></section></main>
+${contentWarning(source, lang)}<h1>${escapeHtml(copy.title)}</h1><p>${escapeHtml(copy.summary)}</p>
+<p><a href="${placeUrl(lang, localitySlug)}">${escapeHtml(placeLabel(story.place, lang))} · ${words.place}</a></p>
+${paragraphs}${location}${sources}${explore}${storyColophon(story, lang)}${relatedSection(story, stories, lang)}
+${commentPolicyNote(lang)}<section id="comments" class="comments" data-story="${escapeHtml(story.slug)}" data-lang="${lang}"></section></main>
 <footer><a class="footer-brand brand" href="/${lang}/" aria-label="Nocturna"><span class="brand-mark" aria-hidden="true">✦</span><span>NOCTURNA</span></a><span>${words.footer}</span>${footerLinks(lang)}</footer>
 </div></body></html>`;
 }
@@ -136,7 +137,7 @@ export function nearbyStories(group, stories) {
 }
 
 export function placePage(group, lang, stories = group.stories) {
-  const name = [group.place.city, group.place.region, group.place.country].join(', ');
+  const name = placeLabel(group.place, lang);
   const title = { pt: `Histórias de ${name} — Nocturna`, en: `Stories from ${name} — Nocturna`, es: `Historias de ${name} — Nocturna` }[lang];
   const description = { pt: `Explore as histórias publicadas de ${name} e arredores.`, en: `Explore published stories from ${name} and nearby.`, es: `Explora las historias publicadas de ${name} y alrededores.` }[lang];
   const canonical = placeUrl(lang, group.slug);
@@ -147,7 +148,7 @@ export function placePage(group, lang, stories = group.stories) {
   const nearby = nearbyStories(group, stories);
   const number = new Intl.NumberFormat(locale[lang], { maximumFractionDigits: 0 });
   const articles = `<section class="place-group" aria-labelledby="here-heading"><h2 id="here-heading" class="place-group-heading">${words.here}</h2>${group.stories.map(story => card(story)).join('')}</section>`
-    + (nearby.length ? `<section class="place-group" aria-labelledby="nearby-heading"><h2 id="nearby-heading" class="place-group-heading">${words.nearby}</h2>${nearby.map(({ story, km }) => card(story, `${number.format(km)} km · ${escapeHtml(story.place.city)}`)).join('')}</section>` : '');
+    + (nearby.length ? `<section class="place-group" aria-labelledby="nearby-heading"><h2 id="nearby-heading" class="place-group-heading">${words.nearby}</h2>${nearby.map(({ story, km }) => card(story, `${number.format(km)} km · ${escapeHtml(placeName(story.place.city, lang))}`)).join('')}</section>` : '');
   const structured = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, inLanguage: locale[lang], url: canonical, mainEntity: { '@type': 'ItemList', itemListElement: group.stories.map((story, index) => ({ '@type': 'ListItem', position: index + 1, url: storyUrl(lang, story.slug) })) } }).replace(/</g, '\\u003c');
   return `<!doctype html><html lang="${locale[lang]}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="index,follow,max-image-preview:large">
@@ -181,7 +182,7 @@ export function archivePageCount(stories) {
 
 // Ordem da lista: país (alfabética) e, dentro do país, mais recentes primeiro.
 function archiveOrder(stories, lang) {
-  return [...stories].sort((a, b) => a.place.country.trim().localeCompare(b.place.country.trim(), locale[lang])
+  return [...stories].sort((a, b) => placeName(a.place.country, lang).localeCompare(placeName(b.place.country, lang), locale[lang])
     || (b.publishedAt || '').localeCompare(a.publishedAt || '') || a.slug.localeCompare(b.slug));
 }
 
@@ -218,7 +219,7 @@ export function archivePage(stories, lang, page = 1) {
   }
   const sections = [...countries].map(([country, items]) => {
     const continued = ordered.slice(0, first).some(story => story.place.country.trim() === country) ? ` <span>(${copy.continued})</span>` : '';
-    return `<section class="archive-country" aria-label="${escapeHtml(country)}"><h2>${escapeHtml(country)} <span>(${totals.get(country)})</span>${continued}</h2>${items.map(story => storyCard(story, lang, 'h3').replace('</article>', `<p class="story-card-place"><a href="${placeUrl(lang, localities.get(story.slug))}">${escapeHtml(story.place.city)} · ${copy.places}</a></p></article>`)).join('')}</section>`;
+    return `<section class="archive-country" aria-label="${escapeHtml(placeName(country, lang))}"><h2>${escapeHtml(placeName(country, lang))} <span>(${totals.get(country)})</span>${continued}</h2>${items.map(story => storyCard(story, lang, 'h3').replace('</article>', `<p class="story-card-place"><a href="${placeUrl(lang, localities.get(story.slug))}">${escapeHtml(placeName(story.place.city, lang))} · ${copy.places}</a></p></article>`)).join('')}</section>`;
   }).join('');
   const pageItems = ordered.slice(first, first + ARCHIVE_PAGE_SIZE);
   const structured = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: heading, description: copy.description, inLanguage: locale[lang], url: canonical, mainEntity: { '@type': 'ItemList', numberOfItems: stories.length, itemListElement: pageItems.map((story, index) => ({ '@type': 'ListItem', position: first + index + 1, url: storyUrl(lang, story.slug) })) } }).replace(/</g, '\\u003c');
@@ -250,7 +251,7 @@ export function sitemap(stories) {
     const alternatives = Object.fromEntries(langs.map(lang => [lang, `${SITE_URL}${archivePath(lang, number)}`]));
     for (const lang of langs) urls.push(entry(alternatives[lang], alternatives));
   }
-  for (const page of ['archive', 'about', 'contact']) {
+  for (const page of ['archive', 'method', 'about', 'faq', 'contact', 'comments']) {
     const alternatives = Object.fromEntries(langs.map(lang => [lang, `${SITE_URL}${sitePages[page][lang]}`]));
     for (const lang of langs) urls.push(entry(alternatives[lang], alternatives));
   }

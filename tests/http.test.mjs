@@ -61,3 +61,33 @@ test('stories may cite many sources', () => {
   assert.equal(storyProblem({ ...longStory, sources }), null);
   assert.match(storyProblem({ ...longStory, sources: Array.from({ length: 41 }, (_, i) => ({ title: 'F', url: `https://example.org/${i}` })) }), /no máximo 40 fontes/);
 });
+
+test('the optional content warning is a short sentence without dashes or line breaks', () => {
+  const withWarning = warning => ({ ...longStory, translations: { ...longStory.translations, pt: { ...longStory.translations.pt, warning } } });
+  assert.equal(storyProblem(withWarning('Este dossiê descreve um homicídio.')), null);
+  assert.equal(storyProblem(withWarning('')), null);
+  assert.match(storyProblem(withWarning('Violência — e morte.')), /aviso de conteúdo da aba Português tem travessão/);
+  assert.match(storyProblem(withWarning('Linha 1\nLinha 2')), /até 400 caracteres/);
+  assert.match(storyProblem(withWarning('x'.repeat(401))), /até 400 caracteres/);
+  assert.match(storyProblem(withWarning(42)), /Aviso de conteúdo inválido/);
+});
+
+test('editorial fixes published for the admin panel are valid', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fixes } = JSON.parse(await readFile(new URL('../dist/admin/text-fixes.json', import.meta.url), 'utf8'));
+  assert.ok(fixes.length > 0);
+  const warnings = new Map();
+  for (const fix of fixes) {
+    assert.match(fix.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    if (fix.field === 'status') { assert.ok(['draft', 'review'].includes(fix.set)); continue; }
+    assert.ok(['pt', 'en', 'es'].includes(fix.lang));
+    const text = fix.field === 'warning' ? fix.set : fix.to;
+    assert.equal(typeof text, 'string');
+    assert.ok(!/[—–]/.test(text), `${fix.slug} ${fix.lang}: travessão`);
+    if (fix.field === 'warning') {
+      assert.ok(text.length <= 400 && !/[\n<>]/.test(text));
+      warnings.set(fix.slug, [...(warnings.get(fix.slug) || []), fix.lang]);
+    } else assert.ok(['title', 'summary', 'body'].includes(fix.field) && fix.from);
+  }
+  for (const [slug, langs] of warnings) assert.deepEqual(langs.sort(), ['en', 'es', 'pt'], slug);
+});

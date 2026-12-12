@@ -18,6 +18,12 @@
   ],
   "redirects": [
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.portalnocturna.com.br" }], "destination": "https://portalnocturna.com.br/:path*", "permanent": true },
+    { "source": "/pt/historias/christa-pike-colleen-slemmer-knoxville-1995", "destination": "/pt/historias/christa-pike-colleen-slemmer-revisao-outubro-2026/", "permanent": true },
+    { "source": "/pt/historias/christa-pike-colleen-slemmer-knoxville-1995/", "destination": "/pt/historias/christa-pike-colleen-slemmer-revisao-outubro-2026/", "permanent": true },
+    { "source": "/en/stories/christa-pike-colleen-slemmer-knoxville-1995", "destination": "/en/stories/christa-pike-colleen-slemmer-revisao-outubro-2026/", "permanent": true },
+    { "source": "/en/stories/christa-pike-colleen-slemmer-knoxville-1995/", "destination": "/en/stories/christa-pike-colleen-slemmer-revisao-outubro-2026/", "permanent": true },
+    { "source": "/es/historias/christa-pike-colleen-slemmer-knoxville-1995", "destination": "/es/historias/christa-pike-colleen-slemmer-revisao-outubro-2026/", "permanent": true },
+    { "source": "/es/historias/christa-pike-colleen-slemmer-knoxville-1995/", "destination": "/es/historias/christa-pike-colleen-slemmer-revisao-outubro-2026/", "permanent": true },
     { "source": "/", "has": [{ "type": "header", "key": "accept-language", "value": "(?i)^\\s*es.*" }], "destination": "/es/", "permanent": false },
     { "source": "/", "has": [{ "type": "header", "key": "accept-language", "value": "(?i)^\\s*pt.*" }], "destination": "/pt/", "permanent": false },
     { "source": "/", "destination": "/en/", "permanent": false },

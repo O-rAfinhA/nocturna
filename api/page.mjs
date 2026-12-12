@@ -36,7 +36,7 @@ export async function GET(request) {
     const stories = await publicStories();
     const story = await storyBySlug(slug);
     if (!story) return new Response('História indisponível', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
-    return new Response(storyPage(story, lang, localitySlugFor(story, stories)), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': PUBLIC_CACHE } });
+    return new Response(storyPage(story, lang, localitySlugFor(story, stories), stories), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': PUBLIC_CACHE } });
   } catch (error) {
     console.error(error);
     return new Response('História temporariamente indisponível', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
