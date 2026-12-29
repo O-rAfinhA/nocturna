@@ -1,5 +1,5 @@
 import { publicStories } from './_lib/store.mjs';
-import { archivePage, archivePath, groupPlaces, placePage } from './_lib/seo.mjs';
+import { archivePage, archivePath, groupPlaces, placePage, topicIdFor, topicPage } from './_lib/seo.mjs';
 import { PUBLIC_CACHE } from './_lib/http.mjs';
 
 export async function GET(request) {
@@ -21,6 +21,19 @@ export async function GET(request) {
     } catch (error) {
       console.error(error);
       return new Response('Lista temporariamente indisponível', { status: 503, headers: { 'X-Robots-Tag': 'noindex' } });
+    }
+  }
+  // Páginas por tema (/pt/temas/<tema>/, por rewrite).
+  if (params.get('type') === 'topic' && ['pt', 'en', 'es'].includes(lang)) {
+    const id = topicIdFor(lang, slug);
+    const missing = () => new Response('Página indisponível', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
+    if (!id) return missing();
+    try {
+      const html = topicPage(await publicStories(), lang, id);
+      return html ? new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': PUBLIC_CACHE } }) : missing();
+    } catch (error) {
+      console.error(error);
+      return new Response('Tema temporariamente indisponível', { status: 503, headers: { 'X-Robots-Tag': 'noindex' } });
     }
   }
   if (!['pt', 'en', 'es'].includes(lang) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug || '')) return new Response('Local indisponível', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex' } });

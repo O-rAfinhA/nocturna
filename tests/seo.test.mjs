@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ARCHIVE_PAGE_SIZE, archivePage, archivePath, groupPlaces, localitySlugFor, nearbyStories, placePage, placeUrl, sitemap, storyPage, storyUrl } from '../api/_lib/seo.mjs';
-import { recentStoriesHtml, sitePages } from '../dist/site-links.js';
+import { ARCHIVE_PAGE_SIZE, archivePage, archivePath, groupPlaces, localitySlugFor, nearbyStories, placePage, placeUrl, sitemap, storyPage, storyUrl, topicIdFor, topicPage } from '../api/_lib/seo.mjs';
+import { NAV_PAGES, recentStoriesHtml, sitePages, topicPath, topics } from '../dist/site-links.js';
 
 const story = {
   slug: 'historia-exemplo', status: 'published', classification: 'documented',
@@ -38,7 +38,8 @@ for (const lang of ['pt', 'en', 'es']) {
 
 test('sitemap contains only supplied published stories and their translations', () => {
   const xml = sitemap([story]);
-  assert.equal((xml.match(/<url>/g) || []).length, 30);
+  assert.equal((xml.match(/<url>/g) || []).length, 27);
+  assert.ok(!xml.includes('/pt/locais/'), 'places with a single story stay out of the sitemap');
   for (const page of ['archive', 'method', 'about', 'faq', 'contact', 'comments']) for (const lang of ['pt', 'en', 'es']) assert.ok(xml.includes(`https://portalnocturna.com.br${sitePages[page][lang]}`));
   assert.ok(xml.includes('/pt/privacidade.html'));
   assert.ok(xml.includes('/en/privacidade.html'));
@@ -73,7 +74,10 @@ test('story pages link to the de-duplicated slug of their own place', () => {
   for (const item of [first, second]) {
     const expected = groups.find(group => group.stories.includes(item)).slug;
     assert.equal(localitySlugFor(item, [first, second]), expected);
-    assert.ok(storyPage(item, 'pt', localitySlugFor(item, [first, second])).includes(placeUrl('pt', expected)));
+    const third = { ...item, slug: 'terceira' };
+    const all = [first, second, third];
+    assert.ok(storyPage(item, 'pt', localitySlugFor(item, all), all).includes(placeUrl('pt', expected)));
+    assert.ok(!storyPage(item, 'pt', expected, [first, second]).includes('/pt/locais/'), 'no link to a place with one story');
   }
 });
 
@@ -110,7 +114,7 @@ test('place pages also list nearby stories, closest first', () => {
 test('archive page lists every published story, grouped by country, with links to story and place pages', () => {
   const other = { ...story, slug: 'outra-historia', publishedAt: '2026-03-01', place: { city: 'Lisboa', region: 'Lisboa', country: 'Portugal' } };
   for (const lang of ['pt', 'en', 'es']) {
-    const html = archivePage([story, other], lang);
+    const html = archivePage([story, other, { ...other, slug: 'mais-uma' }], lang);
     assert.ok(html.includes(`<link rel="canonical" href="https://portalnocturna.com.br${sitePages.archive[lang]}">`));
     assert.ok(html.includes(storyUrl(lang, story.slug).replace('https://portalnocturna.com.br', '')));
     assert.ok(html.includes(placeUrl(lang, 'lisboa-lisboa-portugal')));
@@ -197,4 +201,41 @@ test('place names are shown in the reader language', async () => {
   assert.ok(archivePage([german], 'es').includes('<h2>Alemania <span>(1)</span>'));
   assert.ok(archivePage([german], 'en').includes('Germany'));
   assert.ok(!archivePage([german], 'en').includes('Alemanha'));
+});
+
+test('place pages with a single story are noindex; with more, indexable', () => {
+  const second = { ...story, slug: 'segunda-no-lugar' };
+  assert.match(placePage(groupPlaces([story])[0], 'pt'), /<meta name="robots" content="noindex,follow">/);
+  assert.match(placePage(groupPlaces([story, second])[0], 'pt'), /<meta name="robots" content="index,follow,max-image-preview:large">/);
+  assert.ok(sitemap([story, second]).includes('/pt/locais/cidade-regiao-brasil/'));
+});
+
+test('topic pages have their own text, link only to published stories and enter the sitemap', async () => {
+  const { topicContent } = await import('../api/_lib/topics.mjs');
+  const every = Object.values(topicContent).flatMap(topic => topic.slugs);
+  assert.equal(new Set(every).size, every.length, 'each story belongs to one topic');
+  const catalog = every.map(slug => ({ ...story, slug }));
+  for (const id of Object.keys(topics)) for (const lang of ['pt', 'en', 'es']) {
+    const copy = topicContent[id][lang];
+    assert.ok(copy.body.join(' ').split(/\s+/).length > 180, `${id} ${lang}`);
+    assert.ok(!/[—–]/.test(copy.description + copy.body.join('')), `${id} ${lang}`);
+    for (const [, slug] of copy.body.join('').matchAll(/\[\[([^|]+)\|/g)) assert.ok(topicContent[id].slugs.includes(slug), slug);
+    const html = topicPage(catalog, lang, id);
+    assert.ok(!html.includes('[['));
+    assert.ok(html.includes(`<link rel="canonical" href="https://portalnocturna.com.br${topicPath(lang, id)}">`));
+    assert.equal((html.match(/<article class="story-card">/g) || []).length, topicContent[id].slugs.length);
+    assert.equal(topicIdFor(lang, topics[id][lang][0]), id);
+    assert.ok(sitemap(catalog).includes(topicPath(lang, id)));
+  }
+  assert.equal(topicPage([story], 'pt', 'skies'), null);
+  const partial = topicPage(catalog.filter(item => item.slug !== 'caso-roswell-1947'), 'pt', 'skies');
+  assert.ok(!partial.includes('/caso-roswell-1947/') && partial.includes('Roswell'));
+  assert.ok(storyPage(catalog.find(item => item.slug === 'caso-roswell-1947'), 'en').includes(topicPath('en', 'skies')));
+});
+
+test('every generated page carries the main menu', () => {
+  for (const lang of ['pt', 'en', 'es']) for (const html of [storyPage(story, lang), placePage(groupPlaces([story])[0], lang), archivePage([story], lang)]) {
+    const nav = html.slice(html.indexOf('class="main-nav"'), html.indexOf('</nav>'));
+    for (const page of NAV_PAGES) assert.ok(nav.includes(`href="${sitePages[page][lang]}"`));
+  }
 });

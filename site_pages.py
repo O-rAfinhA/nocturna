@@ -6,7 +6,7 @@ Ao mudar uma regra descrita aqui, atualize PAGES_UPDATED: a data aparece no fim 
 Não descreva práticas que o site não segue (veja GUIA-EDITORIAL.md).
 """
 
-PAGES_UPDATED = "2026-12-11"
+PAGES_UPDATED = "2026-12-29"
 
 INFO_PAGES = {
     "about": {
@@ -53,7 +53,7 @@ INFO_PAGES = {
             "description": "O método editorial do Nocturna: fontes, verificação, classificação, casos em andamento, imagens, localização, comentários e correções.",
             "lead": "O Nocturna é um atlas de histórias incomuns ligadas a lugares reais. Cada dossiê parte de fontes públicas e verificáveis: decisões e processos judiciais, relatórios oficiais, arquivos de jornais e revistas, livros e estudos acadêmicos. Toda afirmação factual do texto deve poder ser conferida nas fontes listadas ao final dele. Não inventamos fontes, datas, números nem citações.",
             "sections": [
-                ("Como escolhemos e verificamos", ["Escolhemos histórias com registro documental suficiente para sustentar um texto completo. Quando o registro é fraco, a história entra como relato, não como fato (veja a classificação abaixo). Damos preferência à fonte primária: a decisão judicial antes da reportagem sobre ela, o documento oficial antes do resumo de imprensa.", "Quando as versões de um caso divergem, apresentamos a divergência e indicamos o que está documentado, o que é disputado e o que não foi demonstrado. Essa separação aparece em todos os dossiês, em seção própria."]),
+                ("Como escolhemos e verificamos", ["Escolhemos histórias com registro documental suficiente para sustentar um texto completo. Quando o registro é fraco, a história entra como relato, não como fato (veja a classificação abaixo). Damos preferência à fonte primária: a decisão judicial antes da reportagem sobre ela, o documento oficial antes do resumo de imprensa.", "Quando as versões de um caso divergem, apresentamos a divergência e indicamos o que está documentado, o que é disputado e o que não foi demonstrado. Essa separação faz parte de cada dossiê, no próprio texto ou em uma seção final."]),
                 ("A classificação de cada história", {"list": [
                     "Documentado: os fatos centrais estão registrados em fontes confiáveis, como documentos oficiais, decisões judiciais ou imprensa de referência.",
                     "Relato não verificado: a história circula em relatos, tradição oral ou testemunhos, mas os fatos centrais não puderam ser confirmados. O dossiê explica de onde vem o relato e o que se sabe sobre ele.",
@@ -72,7 +72,7 @@ INFO_PAGES = {
             "description": "Nocturna's editorial method: sources, verification, classification, ongoing cases, images, location, comments and corrections.",
             "lead": "Nocturna is an atlas of unusual stories tied to real places. Each dossier starts from public, verifiable sources: court rulings and case files, official reports, newspaper and magazine archives, books and academic studies. Every factual claim in the text should be checkable in the sources listed at the end. We do not invent sources, dates, figures or quotations.",
             "sections": [
-                ("How we choose and verify", ["We choose stories with enough documentary record to support a full text. When the record is weak, the story is presented as an account, not as fact (see the classification below). We prefer the primary source: the court ruling before the report about it, the official document before the press summary.", "When accounts of a case diverge, we present the differences and indicate what is documented, what is disputed and what has not been shown. This separation appears in every dossier, in its own section."]),
+                ("How we choose and verify", ["We choose stories with enough documentary record to support a full text. When the record is weak, the story is presented as an account, not as fact (see the classification below). We prefer the primary source: the court ruling before the report about it, the official document before the press summary.", "When accounts of a case diverge, we present the differences and indicate what is documented, what is disputed and what has not been shown. This separation is part of each dossier, in the text itself or in a closing section."]),
                 ("How each story is classified", {"list": [
                     "Documented: the central facts are recorded in reliable sources, such as official documents, court rulings or reputable press.",
                     "Unverified account: the story circulates through accounts, oral tradition or testimony, but the central facts could not be confirmed. The dossier explains where the account comes from and what is known about it.",
@@ -91,7 +91,7 @@ INFO_PAGES = {
             "description": "El método editorial de Nocturna: fuentes, verificación, clasificación, casos en curso, imágenes, ubicación, comentarios y correcciones.",
             "lead": "Nocturna es un atlas de historias insólitas ligadas a lugares reales. Cada dosier parte de fuentes públicas y verificables: sentencias y expedientes judiciales, informes oficiales, archivos de periódicos y revistas, libros y estudios académicos. Toda afirmación factual del texto debe poder comprobarse en las fuentes citadas al final. No inventamos fuentes, fechas, cifras ni citas.",
             "sections": [
-                ("Cómo elegimos y verificamos", ["Elegimos historias con registro documental suficiente para sostener un texto completo. Cuando el registro es débil, la historia se presenta como relato, no como hecho (consulta la clasificación más abajo). Preferimos la fuente primaria: la sentencia antes que la noticia sobre ella, el documento oficial antes que el resumen de prensa.", "Cuando las versiones de un caso difieren, presentamos las diferencias e indicamos qué está documentado, qué está en disputa y qué no se ha demostrado. Esa separación aparece en todos los dosieres, en una sección propia."]),
+                ("Cómo elegimos y verificamos", ["Elegimos historias con registro documental suficiente para sostener un texto completo. Cuando el registro es débil, la historia se presenta como relato, no como hecho (consulta la clasificación más abajo). Preferimos la fuente primaria: la sentencia antes que la noticia sobre ella, el documento oficial antes que el resumen de prensa.", "Cuando las versiones de un caso difieren, presentamos las diferencias e indicamos qué está documentado, qué está en disputa y qué no se ha demostrado. Esa separación forma parte de cada dosier, en el propio texto o en una sección final."]),
                 ("La clasificación de cada historia", {"list": [
                     "Documentado: los hechos centrales constan en fuentes fiables, como documentos oficiales, sentencias judiciales o prensa de referencia.",
                     "Relato no verificado: la historia circula en relatos, tradición oral o testimonios, pero los hechos centrales no pudieron confirmarse. El dosier explica de dónde viene el relato y qué se sabe de él.",

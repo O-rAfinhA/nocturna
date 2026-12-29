@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { RECENT_LIMIT, recentStoriesHtml } from '../dist/site-links.js';
+import { navLabels, navLinks, RECENT_LIMIT, recentStoriesHtml, topicLinks, topicsHeading } from '../dist/site-links.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const command = process.platform === 'win32' ? 'py' : 'python3';
@@ -37,7 +37,10 @@ try {
 for (const lang of ['pt', 'en', 'es']) {
   const file = new URL(`../dist/${lang}/index.html`, import.meta.url);
   const page = await readFile(file, 'utf8');
-  await writeFile(file, page.replace('<!--RECENT_STORIES-->', stories ? recentStoriesHtml(stories, lang) : ''));
+  await writeFile(file, page
+    .replace('aria-label="Menu principal"><!--MAIN_NAV-->', `aria-label="${navLabels[lang].nav}">${navLinks(lang)}`)
+    .replace('<!--TOPICS_HEADING-->', topicsHeading[lang]).replace('<!--TOPICS-->', topicLinks(lang))
+    .replace('<!--RECENT_STORIES-->', stories ? recentStoriesHtml(stories, lang) : ''));
 }
 
 console.log(`Página inicial: ${stories ? Math.min(stories.length, RECENT_LIMIT) : 0} dossiês recentes no HTML`);

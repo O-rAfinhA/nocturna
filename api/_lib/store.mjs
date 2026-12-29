@@ -1,6 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import { publicPlace, resolvePlace } from '../../dist/maplink.js';
 import { forget, memo } from './memo.mjs';
+import { applyTextFixes, isRetired } from './text-fixes.mjs';
 
 let client;
 
@@ -22,7 +23,7 @@ function decode(row) {
 
 // Versão pública: local aproximado sai arredondado e sem Street View/endereço (ver dist/maplink.js).
 function decodePublic(row) {
-  const story = decode(row);
+  const story = applyTextFixes(decode(row));
   return { ...story, place: publicPlace(resolvePlace(story.slug, story.place)) };
 }
 
@@ -43,9 +44,9 @@ export function publicStories() {
         'en', jsonb_build_object('title', story#>'{translations,en,title}', 'summary', story#>'{translations,en,summary}'),
         'es', jsonb_build_object('title', story#>'{translations,es,title}', 'summary', story#>'{translations,es,summary}')) AS translations
       FROM stories WHERE status = 'published' ORDER BY (story->>'publishedAt') DESC, slug`;
-    return rows.map(row => {
+    return rows.filter(row => !isRetired(row.slug)).map(row => {
       const place = json(row.place);
-      return { slug: row.slug, classification: row.classification, publishedAt: row.published_at, updatedAt: row.updated_at, translations: json(row.translations), place: publicPlace(resolvePlace(row.slug, place)) };
+      return applyTextFixes({ slug: row.slug, classification: row.classification, publishedAt: row.published_at, updatedAt: row.updated_at, translations: json(row.translations), place: publicPlace(resolvePlace(row.slug, place)) }, ['title', 'summary']);
     });
   });
 }

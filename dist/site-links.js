@@ -23,6 +23,44 @@ export const siteLabels = {
   es: { archive: 'Todos los dosieres', method: 'Cómo se hacen los dosieres', about: 'Acerca de', faq: 'Preguntas frecuentes', contact: 'Contacto', comments: 'Política de comentarios', privacy: 'Privacidad', footerNav: 'Páginas del sitio', documented: 'Documentado', unverified: 'Relato no verificado', fiction: 'Ficción' },
 };
 
+// Páginas por tema. Os textos e a lista de dossiês de cada tema ficam em api/_lib/topics.mjs.
+export const topicRoute = { pt: 'temas', en: 'topics', es: 'temas' };
+export const topics = {
+  disappearances: { pt: ['desaparecimentos', 'Desaparecimentos'], en: ['disappearances', 'Disappearances'], es: ['desapariciones', 'Desapariciones'] },
+  unsolved: { pt: ['casos-sem-solucao', 'Casos sem solução'], en: ['unsolved-cases', 'Unsolved cases'], es: ['casos-sin-resolver', 'Casos sin resolver'] },
+  justice: { pt: ['crimes-e-justica', 'Crimes e justiça'], en: ['crime-and-justice', 'Crime and justice'], es: ['crimenes-y-justicia', 'Crímenes y justicia'] },
+  skies: { pt: ['ovnis-e-fenomenos', 'OVNIs e fenômenos'], en: ['ufos-and-phenomena', 'UFOs and phenomena'], es: ['ovnis-y-fenomenos', 'Ovnis y fenómenos'] },
+  legends: { pt: ['lendas-e-criaturas', 'Lendas e criaturas'], en: ['legends-and-creatures', 'Legends and creatures'], es: ['leyendas-y-criaturas', 'Leyendas y criaturas'] },
+  beliefs: { pt: ['seitas-e-crencas', 'Seitas e crenças'], en: ['cults-and-beliefs', 'Cults and beliefs'], es: ['sectas-y-creencias', 'Sectas y creencias'] },
+  disasters: { pt: ['desastres', 'Desastres'], en: ['disasters', 'Disasters'], es: ['desastres', 'Desastres'] },
+  history: { pt: ['historia-e-ciencia', 'História e ciência'], en: ['history-and-science', 'History and science'], es: ['historia-y-ciencia', 'Historia y ciencia'] },
+};
+export const topicsHeading = { pt: 'Explore por tema', en: 'Explore by topic', es: 'Explora por tema' };
+
+export function topicPath(lang, id) {
+  return `/${lang}/${topicRoute[lang]}/${topics[id][lang][0]}/`;
+}
+
+export function topicLinks(lang, current = '') {
+  return `<ul class="topic-links">${Object.keys(topics).map(id => `<li>${id === current ? `<span aria-current="page">${topics[id][lang][1]}</span>` : `<a href="${topicPath(lang, id)}">${topics[id][lang][1]}</a>`}</li>`).join('')}</ul>`;
+}
+
+// Menu principal, igual em todas as páginas (main_nav em build_pages.py).
+export const NAV_PAGES = ['archive', 'method', 'about', 'contact'];
+export const navLabels = {
+  pt: { archive: 'Dossiês', method: 'Método', about: 'Sobre', contact: 'Contato', nav: 'Menu principal' },
+  en: { archive: 'Dossiers', method: 'Method', about: 'About', contact: 'Contact', nav: 'Main menu' },
+  es: { archive: 'Dosieres', method: 'Método', about: 'Acerca de', contact: 'Contacto', nav: 'Menú principal' },
+};
+
+export function navLinks(lang) {
+  return NAV_PAGES.map(page => `<a href="${sitePages[page][lang]}">${navLabels[lang][page]}</a>`).join('');
+}
+
+export function mainNav(lang) {
+  return `<nav class="main-nav" aria-label="${navLabels[lang].nav}">${navLinks(lang)}</nav>`;
+}
+
 export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 }
