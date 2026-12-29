@@ -251,9 +251,9 @@ export function archivePage(stories, lang, page = 1) {
 }
 
 const topicCopy = {
-  pt: { heading: 'Dossiês deste tema', others: 'Outros temas', archive: 'Ver todos os dossiês', by: 'Texto de' },
-  en: { heading: 'Dossiers in this topic', others: 'Other topics', archive: 'See all dossiers', by: 'Text by' },
-  es: { heading: 'Dosieres de este tema', others: 'Otros temas', archive: 'Ver todos los dosieres', by: 'Texto de' },
+  pt: { heading: 'Dossiês deste tema', others: 'Outros temas', archive: 'Ver todos os dossiês', by: 'Responsável editorial' },
+  en: { heading: 'Dossiers in this topic', others: 'Other topics', archive: 'See all dossiers', by: 'Editor' },
+  es: { heading: 'Dosieres de este tema', others: 'Otros temas', archive: 'Ver todos los dosieres', by: 'Responsable editorial' },
 };
 
 export function topicStories(stories, id) {
@@ -276,7 +276,7 @@ export function topicPage(stories, lang, id) {
   const nav = languageMenu(lang, code => topicPath(code, id));
   const text = copy.body.map(paragraph => `<p>${escapeHtml(paragraph).replace(/\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g, (match, slug, label) => published.has(slug) ? `<a href="${storyPath(lang, slug)}">${label}</a>` : label)}</p>`).join('');
   const title = `${name} — Nocturna`;
-  const structured = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name, description: copy.description, inLanguage: locale[lang], url: canonical, author: { '@type': 'Person', name: EDITOR, url: `${SITE_URL}${sitePages.about[lang]}` }, mainEntity: { '@type': 'ItemList', numberOfItems: listed.length, itemListElement: listed.map((story, index) => ({ '@type': 'ListItem', position: index + 1, url: storyUrl(lang, story.slug) })) } }).replace(/</g, '\\u003c');
+  const structured = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name, description: copy.description, inLanguage: locale[lang], url: canonical, editor: { '@type': 'Person', name: EDITOR, url: `${SITE_URL}${sitePages.about[lang]}` }, mainEntity: { '@type': 'ItemList', numberOfItems: listed.length, itemListElement: listed.map((story, index) => ({ '@type': 'ListItem', position: index + 1, url: storyUrl(lang, story.slug) })) } }).replace(/</g, '\\u003c');
   return `<!doctype html><html lang="${locale[lang]}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#080d14"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(copy.description)}">
@@ -284,7 +284,7 @@ export function topicPage(stories, lang, id) {
 <meta property="og:type" content="website"><meta property="og:site_name" content="Nocturna"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(copy.description)}"><meta property="og:url" content="${canonical}"><meta name="twitter:card" content="summary">
 <script type="application/ld+json">${structured}</script><link rel="stylesheet" href="/styles.css">${privacyScript}</head>
 <body><div class="shell"><header class="masthead"><a class="brand" href="/${lang}/"><span class="brand-mark" aria-hidden="true">✦</span><span>NOCTURNA</span></a>${mainNav(lang)}${nav}</header>
-<main class="legal archive-page topic-page"><a class="back" href="/${lang}/">← ${labels[lang].back}</a><h1>${escapeHtml(name)}</h1>${text}<p class="page-note">${words.by} <a href="${sitePages.about[lang]}">${EDITOR}</a></p>
+<main class="legal archive-page topic-page"><a class="back" href="/${lang}/">← ${labels[lang].back}</a><h1>${escapeHtml(name)}</h1>${text}<p class="page-note">${words.by}: <a href="${sitePages.about[lang]}">${EDITOR}</a></p>
 <section aria-labelledby="topic-list"><h2 id="topic-list">${words.heading} (${listed.length})</h2>${listed.map(story => storyCard(story, lang, 'h3')).join('')}</section>
 <section aria-labelledby="topic-others"><h2 id="topic-others">${words.others}</h2>${topicLinks(lang, id)}<p><a href="${sitePages.archive[lang]}">${words.archive}</a></p></section></main>
 <footer><a class="footer-brand brand" href="/${lang}/" aria-label="Nocturna"><span class="brand-mark" aria-hidden="true">✦</span><span>NOCTURNA</span></a><span>${labels[lang].footer}</span>${footerLinks(lang)}</footer>
